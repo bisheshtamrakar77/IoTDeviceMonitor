@@ -11,7 +11,7 @@ public class Program
         while (true)
         {
             Console.WriteLine("\n1. Add device\n2. View devices\n3. Update device\n4. Remove device");
-            Console.WriteLine("5. Search by ID\n6. Sort by ID\n7. Sort by name\n0. Exit");
+            Console.WriteLine("5. Search by ID\n6. Sort by ID\n7. Sort by name\n8. Export CSV report\n0. Exit");
             Console.Write("Choose: ");
 
             switch (Console.ReadLine())
@@ -23,6 +23,7 @@ public class Program
                 case "5": SearchDevice(manager); break;
                 case "6": Show(manager.SortById()); break;
                 case "7": Show(manager.SortByName()); break;
+                case "8": ExportReport(manager); break;
                 case "0": return;
                 default: Console.WriteLine("Invalid choice."); break;
             }
@@ -51,7 +52,6 @@ public class Program
         }
     }
 
-    // Prints any list of devices
     private static void Show(IReadOnlyList<Device> list)
     {
         if (list.Count == 0)
@@ -95,6 +95,22 @@ public class Program
     {
         Device? device = manager.BinarySearch(Ask("ID to search: "));
         Console.WriteLine(device?.ToString() ?? "Device not found.");
+    }
+
+    private static void ExportReport(DeviceManager manager)
+    {
+        try
+        {
+            ReportExporter.Export(manager.GetAll(), "health_report.csv");
+            Console.WriteLine("Report saved to health_report.csv");
+            Logger.Instance.Log("INFO", "Exported CSV report");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Usually happens if the file is still open in Excel
+            Console.WriteLine("Could not save the report. Close it in Excel and try again.");
+            Logger.Instance.Log("ERROR", $"Export failed: {ex.Message}");
+        }
     }
 
     // Shows a question and returns what the user types
