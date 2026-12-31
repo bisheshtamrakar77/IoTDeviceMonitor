@@ -10,15 +10,19 @@ public class Program
         // Keep showing the menu until the user exits
         while (true)
         {
-            Console.WriteLine("\n1. Add device\n2. View devices\n3. Update device\n4. Remove device\n0. Exit");
+            Console.WriteLine("\n1. Add device\n2. View devices\n3. Update device\n4. Remove device");
+            Console.WriteLine("5. Search by ID\n6. Sort by ID\n7. Sort by name\n0. Exit");
             Console.Write("Choose: ");
 
             switch (Console.ReadLine())
             {
                 case "1": AddDevice(manager); break;
-                case "2": ViewDevices(manager); break;
+                case "2": Show(manager.GetAll()); break;
                 case "3": UpdateDevice(manager); break;
                 case "4": RemoveDevice(manager); break;
+                case "5": SearchDevice(manager); break;
+                case "6": Show(manager.SortById()); break;
+                case "7": Show(manager.SortByName()); break;
                 case "0": return;
                 default: Console.WriteLine("Invalid choice."); break;
             }
@@ -47,12 +51,13 @@ public class Program
         }
     }
 
-    private static void ViewDevices(DeviceManager manager)
+    // Prints any list of devices
+    private static void Show(IReadOnlyList<Device> list)
     {
-        if (manager.GetAll().Count == 0)
+        if (list.Count == 0)
             Console.WriteLine("No devices yet.");
 
-        foreach (Device device in manager.GetAll())
+        foreach (Device device in list)
             Console.WriteLine(device);
     }
 
@@ -69,7 +74,6 @@ public class Program
         string name = Ask("New name (Enter to keep): ");
         if (name != "") device.Name = name;
 
-        // Only accept y, n or blank for the status
         string online = Ask("Online? (y/n, Enter to keep): ").ToLower();
         if (online == "y") device.IsOnline = true;
         else if (online == "n") device.IsOnline = false;
@@ -85,6 +89,12 @@ public class Program
         bool removed = manager.Remove(id);
         Console.WriteLine(removed ? "Device removed." : "Device not found.");
         if (removed) Logger.Instance.Log("INFO", $"Removed {id}");
+    }
+
+    private static void SearchDevice(DeviceManager manager)
+    {
+        Device? device = manager.BinarySearch(Ask("ID to search: "));
+        Console.WriteLine(device?.ToString() ?? "Device not found.");
     }
 
     // Shows a question and returns what the user types
