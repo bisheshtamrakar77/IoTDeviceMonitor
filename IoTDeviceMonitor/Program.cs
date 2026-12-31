@@ -5,6 +5,7 @@ public class Program
     public static void Main(string[] args)
     {
         var manager = new DeviceManager();
+        DeviceStorage.Load(manager);
 
         // Keep showing the menu until the user exits
         while (true)
@@ -21,6 +22,7 @@ public class Program
                 case "0": return;
                 default: Console.WriteLine("Invalid choice."); break;
             }
+            DeviceStorage.Save(manager.GetAll());
         }
     }
 

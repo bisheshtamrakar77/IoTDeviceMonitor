@@ -1,7 +1,11 @@
-﻿namespace IoTDeviceMonitor;
+﻿using System.Text.Json.Serialization;
+
+namespace IoTDeviceMonitor;
 
 // Base class for every device. It's abstract because we never
 // create a plain "Device", only a specific kind of one.
+[JsonDerivedType(typeof(TemperatureSensor), "temperature")]
+[JsonDerivedType(typeof(MotionSensor), "motion")]
 public abstract class Device
 {
     // The ID can't change after the device is created
