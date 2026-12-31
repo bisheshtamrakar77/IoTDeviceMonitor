@@ -9,8 +9,16 @@ public static class DeviceStorage
 
     public static void Save(IReadOnlyList<Device> devices)
     {
-        var options = new JsonSerializerOptions { WriteIndented = true };
-        File.WriteAllText(FileName, JsonSerializer.Serialize(devices, options));
+        try
+        {
+            var options = new JsonSerializerOptions { WriteIndented = true };
+            File.WriteAllText(FileName, JsonSerializer.Serialize(devices, options));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine("Could not save devices.");
+            Logger.Instance.Log("ERROR", $"Save failed: {ex.Message}");
+        }
     }
 
     public static void Load(DeviceManager manager)
@@ -21,13 +29,17 @@ public static class DeviceStorage
         {
             var devices = JsonSerializer.Deserialize<List<Device>>(File.ReadAllText(FileName));
             foreach (Device device in devices ?? new())
-                manager.Add(device);
+                if (device != null) manager.Add(device);
         }
-        catch (Exception ex) when (ex is JsonException or ArgumentException or NotSupportedException)
+        catch (Exception ex) when (ex is JsonException or ArgumentException
+            or NotSupportedException or IOException or UnauthorizedAccessException)
         {
-            // Keep a copy so the damaged file isn't lost
-            File.Copy(FileName, FileName + ".bak", true);
-            Console.WriteLine("Saved data couldn't be fully loaded. A backup was made.");
+            Console.WriteLine("Saved data couldn't be fully loaded.");
+            Logger.Instance.Log("ERROR", $"Load failed: {ex.Message}");
+
+            // Keep a copy of damaged data
+            if (ex is JsonException or ArgumentException or NotSupportedException)
+                File.Copy(FileName, FileName + ".bak", true);
         }
     }
 }

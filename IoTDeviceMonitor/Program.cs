@@ -22,6 +22,8 @@ public class Program
                 case "0": return;
                 default: Console.WriteLine("Invalid choice."); break;
             }
+
+            // Save after every action
             DeviceStorage.Save(manager.GetAll());
         }
     }
@@ -36,11 +38,12 @@ public class Program
         {
             manager.Add(DeviceFactory.Create(type, id, name));
             Console.WriteLine("Device added.");
+            Logger.Instance.Log("INFO", $"Added {id}");
         }
         catch (ArgumentException ex)
         {
-            // Bad input shows a message instead of crashing
             Console.WriteLine(ex.Message);
+            Logger.Instance.Log("ERROR", ex.Message);
         }
     }
 
@@ -73,12 +76,15 @@ public class Program
         else if (online != "") Console.WriteLine("Status not changed: enter y or n.");
 
         Console.WriteLine(device);
+        Logger.Instance.Log("INFO", $"Updated {device.Id}");
     }
 
     private static void RemoveDevice(DeviceManager manager)
     {
-        bool removed = manager.Remove(Ask("ID to remove: "));
+        string id = Ask("ID to remove: ");
+        bool removed = manager.Remove(id);
         Console.WriteLine(removed ? "Device removed." : "Device not found.");
+        if (removed) Logger.Instance.Log("INFO", $"Removed {id}");
     }
 
     // Shows a question and returns what the user types
